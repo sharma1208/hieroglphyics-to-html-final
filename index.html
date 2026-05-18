@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A Writing System for Social Networks — Venya Sharma</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --bg: #0A0A15;
+  --card: #12121F;
+  --border: #1E1E35;
+  --purple: #A855F7;
+  --pink: #EC4899;
+  --white: #F8F8FF;
+  --muted: #8892A4;
+  --light: #D4D8E8;
+  --indigo: #6366F1;
+  --teal: #0EA5E9;
+  --green: #22C55E;
+  --red: #EF4444;
+  --amber: #F59E0B;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.print-note {
+  background: var(--purple);
+  color: white;
+  text-align: center;
+  padding: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+@media print { .print-note { display: none; } }
+
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 16mm 18mm;
+  background: var(--bg);
+  position: relative;
+  page-break-after: always;
+  overflow: hidden;
+}
+
+@media screen {
+  .page {
+    margin: 20px auto;
+    box-shadow: 0 0 60px rgba(168,85,247,0.15);
+  }
+}
+
+/* ── Typography ── */
+.eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  color: var(--purple);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+h1 { font-family: 'Playfair Display', serif; font-size: 52px; line-height: 1.05; color: var(--white); }
+h2 { font-family: 'Playfair Display', serif; font-size: 28px; line-height: 1.15; color: var(--white); margin-bottom: 10px; }
+h3 { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--white); margin-bottom: 4px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--white); margin-bottom: 14px; }
+p, li { font-family: 'DM Sans', sans-serif; font-size: 10.5px; line-height: 1.65; color: var(--light); }
+.mono { font-family: 'DM Mono', monospace; }
+
+/* ── Layout Helpers ── */
+.row { display: flex; gap: 16px; }
+.col { flex: 1; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+}
+
+/* ── Glyph labels ── */
+.glyph-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.glyph-box { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.glyph-info {}
+.glyph-name { font-family: 'Playfair Display', serif; font-size: 12px; color: var(--white); margin-bottom: 2px; }
+.glyph-desc { font-size: 9.5px; color: var(--muted); line-height: 1.5; }
+.glyph-player { font-family: 'DM Mono', monospace; font-size: 8.5px; margin-top: 2px; }
+
+/* ── Sentence Diagrams ── */
+.sentence-block {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.sentence-header {
+  padding: 8px 14px;
+  background: rgba(168,85,247,0.08);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sentence-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  color: var(--purple);
+  letter-spacing: 0.15em;
+}
+.sentence-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 12px;
+  color: var(--white);
+}
+.sentence-body { display: flex; align-items: center; padding: 12px 14px; gap: 16px; }
+.sentence-diagram { flex-shrink: 0; }
+.sentence-readings { flex: 1; }
+.reading-line { font-size: 9.5px; line-height: 1.6; margin-bottom: 3px; }
+.reading-line.perceived { color: #818CF8; }
+.reading-line.actual { color: var(--pink); }
+.reading-line.combined { color: var(--white); font-weight: 600; font-family: 'Playfair Display', serif; font-size: 10px; }
+.reading-label { font-family: 'DM Mono', monospace; font-size: 7.5px; letter-spacing: 0.1em; margin-right: 4px; opacity: 0.7; }
+
+/* ── Combined equation result ── */
+.equation-bar { display:flex; align-items:center; gap:6px; margin:5px 0 4px 0; padding-top:5px; border-top:1px solid var(--border); }
+.equation-operator { font-family:'DM Mono',monospace; font-size:7px; color:var(--muted); letter-spacing:0.1em; white-space:nowrap; }
+.combined-result { background:rgba(168,85,247,0.07); border:1px solid rgba(168,85,247,0.22); border-radius:4px; padding:6px 10px; margin-top:5px; }
+.combined-result .reading-label { color:var(--purple); opacity:1; }
+.combined-result .reading-line.combined { font-size:10.5px; }
+.combined-note { font-size:8px; color:var(--muted); font-family:'DM Mono',monospace; letter-spacing:0.05em; margin-top:3px; font-style:italic; }
+
+/* ── Artist Statement ── */
+.statement-section { margin-bottom: 16px; }
+.statement-section h3 { 
+  font-family: 'Playfair Display', serif; 
+  font-size: 13px; 
+  color: var(--purple); 
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.statement-section p { font-size: 10px; margin-bottom: 7px; color: var(--light); }
+.works-cited p { font-size: 9.5px; margin-bottom: 4px; }
+
+/* ── Cover decorative ── */
+.cover-accent {
+  position: absolute;
+  right: -40mm;
+  top: -40mm;
+  width: 120mm;
+  height: 120mm;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168,85,247,0.12) 0%, transparent 70%);
+}
+.cover-accent2 {
+  position: absolute;
+  right: -20mm;
+  top: -10mm;
+  width: 80mm;
+  height: 80mm;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236,72,153,0.08) 0%, transparent 70%);
+}
+
+/* ── Section divider ── */
+.divider {
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+  margin: 14px 0;
+}
+.col-divider {
+  width: 1px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* ── Map legend ── */
+.map-legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.map-legend-label { font-size: 8.5px; color: var(--light); }
+
+/* ── Combined box ── */
+.combined-box {
+  background: rgba(168,85,247,0.06);
+  border: 1px solid rgba(168,85,247,0.25);
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-top: 10px;
+}
+.combined-term {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  color: var(--white);
+  margin-bottom: 3px;
+}
+.combined-def { font-size: 9px; color: var(--muted); line-height: 1.55; }
+
+/* ── Page header ── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.page-folio {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+}
+
+/* column layout for glyph key */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+/* layer label */
+.layer-badge {
+  display: inline-block;
+  font-family: 'DM Mono', monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.12em;
+  padding: 2px 6px;
+  border-radius: 2px;
+  margin-bottom: 8px;
+}
+.layer-badge.perceived { background: rgba(99,102,241,0.15); color: #818CF8; border: 1px solid rgba(99,102,241,0.3); }
+.layer-badge.actual { background: rgba(236,72,153,0.12); color: var(--pink); border: 1px solid rgba(236,72,153,0.3); }
+.layer-badge.combined { background: rgba(168,85,247,0.12); color: var(--purple); border: 1px solid rgba(168,85,247,0.3); }
+.layer-badge.neutral { background: rgba(168,85,247,0.08); color: var(--muted); border: 1px solid var(--border); }
+
+</style>
+</head>
+<body>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 1 — COVER
+═══════════════════════════════════════════ -->
+<div class="page" style="display:flex; flex-direction:column; justify-content:center;">
+  <div class="cover-accent"></div>
+  <div class="cover-accent2"></div>
+
+  <div class="eyebrow" style="margin-bottom:20px;">H2H · CREATIVE PROJECT · CLASS 2812</div>
+
+  <h1 style="margin-bottom:18px; max-width:160mm;">A Writing System<br>for Social Networks</h1>
+
+  <div style="width:60px; height:2px; background:linear-gradient(90deg,var(--purple),var(--pink)); margin-bottom:20px;"></div>
+
+  <p style="font-size:13px; color:var(--muted); max-width:130mm; line-height:1.7; margin-bottom:40px;">
+    I will be presenting a semasiographic writing system inspired by one of my favorite TV shows, <em style="color:var(--light);">The Circle</em>, Season 1. I designed it to encode the gap between perceived and actual social relationships through relationship maps, but also symbols that can be interpreted to understand social relationships and history in any group dynamic. The main artifacts I am showcasing are 1. A network map of the full Circle cast and their perceived vs. actual relationships (designed in Figma and HTML), supported by a glyph vocabulary key (Page 01),  2. Ten sentences written in this writing system matched to interpretable relationships based on the reading of the glyph, capturing the real use of the writing system to communicate complex social dynamics quickly and keep others in the know without needing the full relationship context that developing a map requires. 
+
+  <!-- three-line thesis -->
+  <div style="border-left:2px solid var(--purple); padding-left:16px; margin-bottom:50px;">
+    <p style="font-family:'Playfair Display',serif; font-size:12px; color:var(--light); line-height:2;">
+      The goal: Encoding truth and secrets in group dynamics to easily identify the gap. <br>
+    </p>
+  </div>
+
+  <!-- small decorative node diagram -->
+  <svg width="180" height="60" style="margin-bottom:50px; opacity:0.5;">
+    <circle cx="20" cy="30" r="10" fill="#A855F7"/>
+    <line x1="20" y1="18" x2="20" y2="12" stroke="#A855F7" stroke-width="1.5"/>
+    <line x1="20" y1="42" x2="20" y2="48" stroke="#A855F7" stroke-width="1.5"/>
+    <line x1="8" y1="30" x2="2" y2="30" stroke="#A855F7" stroke-width="1.5"/>
+    <line x1="32" y1="30" x2="38" y2="30" stroke="#A855F7" stroke-width="1.5"/>
+
+    <line x1="40" y1="30" x2="72" y2="30" stroke="white" stroke-width="2"/>
+    <circle cx="56" cy="23" r="5" fill="white"/>
+    <line x1="56" y1="16" x2="56" y2="23" stroke="white" stroke-width="1.5"/>
+
+    <circle cx="82" cy="30" r="10" fill="#0A0A15" stroke="#6366F1" stroke-width="2"/>
+    <rect x="77" y="25" width="10" height="10" fill="#6366F1"/>
+
+    <line x1="102" y1="30" x2="134" y2="30" stroke="#EC4899" stroke-width="2" stroke-dasharray="6,3"/>
+
+    <circle cx="144" cy="30" r="10" fill="#EC4899" opacity="0.5" clip-path="url(#lhalf1)"/>
+    <circle cx="144" cy="30" r="10" fill="none" stroke="#EC4899" stroke-width="1.5" stroke-dasharray="4,2"/>
+    <line x1="144" y1="20" x2="144" y2="40" stroke="#EC4899" stroke-width="1.5"/>
+    <clipPath id="lhalf1"><rect x="134" y="20" width="10" height="20"/></clipPath>
+    <circle cx="144" cy="30" r="10" fill="#EC4899" clip-path="url(#lhalf1)"/>
+
+    <line x1="162" y1="30" x2="178" y2="30" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <!-- X marker -->
+    <line x1="166" y1="24" x2="174" y2="36" stroke="#F59E0B" stroke-width="1.5"/>
+    <line x1="174" y1="24" x2="166" y2="36" stroke="#F59E0B" stroke-width="1.5"/>
+  </svg>
+
+  <div style="position:absolute; bottom:16mm; left:18mm; right:18mm; display:flex; justify-content:space-between; align-items:flex-end;">
+    <div>
+      <p style="font-family:'Playfair Display',serif; font-size:13px; color:var(--white); margin-bottom:2px;">Venya Sharma</p>
+      <p style="font-family:'DM Mono',monospace; font-size:8px; color:var(--muted); letter-spacing:0.1em;">CLASS 2812 / NES 2812 / STS 2812</p>
+    </div>
+    <div style="text-align:right;">
+      <p style="font-family:'DM Mono',monospace; font-size:8px; color:var(--muted); letter-spacing:0.1em;">SPRING 2026</p>
+      <p style="font-family:'DM Mono',monospace; font-size:8px; color:var(--muted); letter-spacing:0.1em;">CORNELL UNIVERSITY</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 2 — THE SHOW + CHARACTERS
+═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">CONTEXT</div>
+      <h2>The Circle, Season 1</h2>
+      <p style="font-size:10px; color:var(--muted); max-width:150mm;">Understanding the show and cast is essential to reading the maps and glyphs I will present later on. This social network language representation requires understanding of relationships within the social network, and the entire map is ideally built by all members within the community to allow for correct representation of actual vs. perceived relationships.</p>
+    </div>
+    <div class="page-folio">PAGE 00</div>
+  </div>
+
+  <!-- Show description -->
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:14px; margin-bottom:16px; border-left:3px solid var(--purple);">
+    <p style="font-size:11px; color:var(--light); line-height:1.75; margin:0;">
+        <em>The Circle</em> is a Netflix reality competition where strangers move into the same apartment building but never actually see each other. Instead, their interactions are facilitated through a specially designed social media app where players can decide to play as themselves or catfish as a completely different persona. Throughout the game, players rank each other from first to last and the highest-ranked players become "influencers" who vote to block/kick someone from the game. The blocked player is eliminated but gets to visit one person face to face on their way out, which is the first time any two players have actually seen each other and the last player standing wins $100,000. Because all relationships are built entirely through writing with no physical contact and focuses on alliance making and fabrication, it is the perfect example social dynamic to showcase my writing system that is designed to encode the gap between perceived and actual social relationships.
+    </p>
+  </div>
+
+  <!-- Characters grid -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+
+    <!-- Joey -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+      <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+        <circle cx="18" cy="18" r="12" fill="#A855F7"/>
+        <line x1="18" y1="4" x2="18" y2="0" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+        <line x1="18" y1="32" x2="18" y2="36" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+        <line x1="4" y1="18" x2="0" y2="18" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+        <line x1="32" y1="18" x2="36" y2="18" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:11px; color:#A855F7; margin-bottom:2px;">Joey Sasso</div>
+        <p style="font-size:9px; margin:0; color:var(--light);">Joey was an outgoing Italian-American from New Jersey who played as himself. He consistently rated at the top, formed the game's most trusted alliances, and won the $100,000. Joey's genuine personality was his strategy.</p>
+      </div>
+    </div>
+
+    <!-- Chris -->
+<div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+  <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+    <circle cx="18" cy="18" r="10" fill="#A855F7" opacity="0.75"/>
+    <line x1="18" y1="6" x2="18" y2="1" stroke="#A855F7" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="18" y1="30" x2="18" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="6" y1="18" x2="1" y2="18" stroke="#A855F7" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="30" y1="18" x2="35" y2="18" stroke="#A855F7" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  </svg>
+  <div>
+    <div style="font-family:'Playfair Display',serif; font-size:11px; color:#A855F7; margin-bottom:2px;">Chris Sapphire</div>
+    <p style="font-size:9px; margin:0; color:var(--light);">Chris played as himself and formed many genuine connections because of his humor and warmth. He was not the main center like Joey, but he was still very trusted and appreciated in the core group of players.</p>
+  </div>
+</div>
+
+    <!-- Shubham -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+      <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+        <circle cx="18" cy="18" r="12" fill="#0A0A15" stroke="#6366F1" stroke-width="2.5"/>
+        <rect x="12" y="12" width="12" height="12" fill="#6366F1" rx="1"/>
+      </svg>
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:11px; color:#6366F1; margin-bottom:2px;">Shubham Goel</div>
+        <p style="font-size:9px; margin:0; color:var(--light);"> Shubie was an innocent and sweet Indian man who played as himself and became one of the most trusted players because, as players described, he seemed incapable of being fake. He was cautious with his alliances, told very few people his true thoughts, and kept secrets reliably. He finished as runner-up and won the fan favorite prize with Sammie.</p>
+      </div>
+    </div>
+
+    <!-- Sammie -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+      <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+        <clipPath id="cbl"><rect x="6" y="6" width="12" height="24"/></clipPath>
+        <circle cx="18" cy="18" r="12" fill="#0A0A15" stroke="#0EA5E9" stroke-width="2.5"/>
+        <circle cx="18" cy="18" r="12" fill="#0EA5E9" opacity="0.45" clip-path="url(#cbl)"/>
+        <line x1="18" y1="6" x2="18" y2="30" stroke="#0EA5E9" stroke-width="2"/>
+      </svg>
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:11px; color:#0EA5E9; margin-bottom:2px;">Sammie Cimarelli</div>
+        <p style="font-size:9px; margin:0; color:var(--light);">Sammie was a social player who formed individual bonds with everyone in the game that were genuine. She helped to facilitate alliances and allowed for alliances between initially unknown groups reason to coexist. She also won fan favorite and finished in the top group. If she had been removed, several social connections would have had no link.</p>
+      </div>
+    </div>
+
+    <!-- Seaburn/Rebecca -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+      <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+        <clipPath id="cpl"><rect x="6" y="6" width="12" height="24"/></clipPath>
+        <circle cx="18" cy="18" r="12" fill="#EC4899" opacity="0.25" stroke="#EC4899" stroke-width="2" stroke-dasharray="4,2"/>
+        <circle cx="18" cy="18" r="12" fill="#EC4899" clip-path="url(#cpl)"/>
+        <line x1="18" y1="6" x2="18" y2="30" stroke="#EC4899" stroke-width="2"/>
+      </svg>
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:11px; color:#EC4899; margin-bottom:2px;">Seaburn Williams as 'Rebecca' </div>
+        <p style="font-size:9px; margin:0; color:var(--light);">Seaburn catfished as his girlfriend Rebecca, using her photos and persona throughout the game. He built real emotional bonds with other players and even went on a date with 'Adam' (who was also a catfish, but Seaburn didn't know that). He made it to 5th place before being exposed.</p>
+      </div>
+    </div>
+
+    <!-- Alex/Adam -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+      <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+        <clipPath id="cpl2"><rect x="6" y="6" width="12" height="24"/></clipPath>
+        <circle cx="18" cy="18" r="12" fill="#EC4899" opacity="0.25" stroke="#EC4899" stroke-width="2" stroke-dasharray="4,2"/>
+        <circle cx="18" cy="18" r="12" fill="#EC4899" clip-path="url(#cpl2)"/>
+        <line x1="18" y1="6" x2="18" y2="30" stroke="#EC4899" stroke-width="2"/>
+      </svg>
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:11px; color:#EC4899; margin-bottom:2px;">Alex Lake as 'Adam'</div>
+        <p style="font-size:9px; margin:0; color:var(--light);">Alex catfished as conventionally attractive man named Adam. Again, he went on a date with 'Rebecca', which I is a very important relationship to highlight because it is a rare relationship type between two catfishes.</p>
+      </div>
+    </div>
+
+    <!-- Sean -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+      <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+        <clipPath id="cpl3"><rect x="6" y="6" width="12" height="24"/></clipPath>
+        <circle cx="18" cy="18" r="12" fill="#EC4899" opacity="0.25" stroke="#EC4899" stroke-width="2" stroke-dasharray="4,2"/>
+        <circle cx="18" cy="18" r="12" fill="#EC4899" clip-path="url(#cpl3)"/>
+        <line x1="18" y1="6" x2="18" y2="30" stroke="#EC4899" stroke-width="2"/>
+      </svg>
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:11px; color:#EC4899; margin-bottom:2px;">Sean Thompson</div>
+        <p style="font-size:9px; margin:0; color:var(--light);">Sean entered the game mid-season and used photos of another friend specifically because she was thinner and more conventionally attractive in her opinion. Partway through, she chose to reveal her real self and switch to her actual photos, causing all her relationships to be re-read since players connected with a different version of her. After the reveal, she was an authentic player.</p>
+      </div>
+    </div>
+
+    <!-- Ed/Tammy -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+      <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+        <clipPath id="csl"><rect x="6" y="6" width="12" height="24"/></clipPath>
+        <clipPath id="csr"><rect x="18" y="6" width="12" height="24"/></clipPath>
+        <circle cx="18" cy="18" r="12" fill="#A855F7" clip-path="url(#csl)"/>
+        <circle cx="18" cy="18" r="12" fill="#F59E0B" clip-path="url(#csr)"/>
+        <circle cx="18" cy="18" r="12" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <line x1="18" y1="6" x2="18" y2="30" stroke="white" stroke-width="1.5"/>
+      </svg>
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:11px; color:#F59E0B; margin-bottom:2px;">Ed Eason + Tammy</div>
+        <p style="font-size:9px; margin:0; color:var(--light);">Ed played the game with his mother Tammy helping him, so it was actually one profile with two real people making decisions together. Other players formed what they believed were bonds with a single person named Ed and didn't know about Tammy, so it was like they made a new persona that was embodied through just Ed.</p>
+      </div>
+    </div>
+
+    <!-- Miranda -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+      <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+        <circle cx="18" cy="18" r="12" fill="#0A0A15" stroke="#22C55E" stroke-width="2" stroke-dasharray="3,2"/>
+        <circle cx="18" cy="18" r="4" fill="#22C55E" opacity="0.7"/>
+      </svg>
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:11px; color:#22C55E; margin-bottom:2px;">Miranda Bissonnette</div>
+        <p style="font-size:9px; margin:0; color:var(--light);">Miranda formed a romantic connection with Joey and followed his alliance rather than having her own independent social network. </p>
+      </div>
+    </div>
+
+    <!-- Alana -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+      <svg width="36" height="36" style="flex-shrink:0; margin-top:2px;">
+        <circle cx="18" cy="18" r="12" fill="#0A0A15" stroke="#94A3B8" stroke-width="2"/>
+      </svg>
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:11px; color:#94A3B8; margin-bottom:2px;">Alana</div>
+        <p style="font-size:9px; margin:0; color:var(--light);">Alana played as herself but was perceived as too polished and attractive, so the group believed she was a catfish, causing her to be one of the first players eliminated. </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 3 — GLYPH KEY
+═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">THE WRITING SYSTEM</div>
+      <h2>Glyph Key</h2>
+      <p style="font-size:10px; color:var(--muted); max-width:140mm;">Node glyphs correspond to a character or type of person that each member serves as within the network. To display relationships, I've first defined a perceived layer of group dynamics, assessing what relationships might look like at a high-level without an understanding of who catfishers are and what non-public events have transpired between group members. Modifier glyphs are defined on top of these to represent what is really happening with relationships in the group, incoporating catfishes and stories that cause tension that is not visible publicly so the people outside of these relationships can understand what they may not know.</p>
+    </div>
+    <div class="page-folio">PAGE 01</div>
+  </div>
+
+  <div class="two-col">
+
+    <!-- LEFT: NODE GLYPHS -->
+    <div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <span class="layer-badge neutral">NODE GLYPHS</span>
+        <span style="font-size:8.5px; color:var(--muted);">who each person is in the network</span>
+      </div>
+
+      <!-- Nucleus -->
+      <div class="glyph-row">
+        <div class="glyph-box">
+          <svg width="52" height="52">
+            <circle cx="26" cy="26" r="14" fill="#A855F7"/>
+            <line x1="26" y1="10" x2="26" y2="4" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="26" y1="42" x2="26" y2="48" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="10" y1="26" x2="4" y2="26" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="42" y1="26" x2="48" y2="26" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="glyph-info">
+          <div class="glyph-name" style="color:#A855F7;">The Nucleus</div>
+          <div class="glyph-desc">Charismatic center of attention that attracts people easily. Designed to look like a nucleus or key center with 4 lines indicating people's pull or attraction toward this person</div>
+          <div class="glyph-player" style="color:#A855F7;">The Circle S1: Joey Sasso, Chris Sapphire </div>
+        </div>
+      </div>
+
+      <!-- Vault -->
+      <div class="glyph-row">
+        <div class="glyph-box">
+          <svg width="52" height="52">
+            <circle cx="26" cy="26" r="14" fill="#0A0A15" stroke="#6366F1" stroke-width="2.5"/>
+            <rect x="19" y="19" width="14" height="14" fill="#6366F1" rx="1"/>
+          </svg>
+        </div>
+        <div class="glyph-info">
+          <div class="glyph-name" style="color:#6366F1;">The Vault</div>
+          <div class="glyph-desc">Secret keeper and trustworthy ally. Designed as an indigo circle with a solid square inside because this person keeps information safe and to themselves once they receive it.</div>
+          <div class="glyph-player" style="color:#6366F1;">The Circle S1: Shubham Goel</div>
+        </div>
+      </div>
+
+      <!-- Bridge -->
+      <div class="glyph-row">
+        <div class="glyph-box">
+          <svg width="52" height="52">
+            <clipPath id="brleft"><rect x="12" y="12" width="14" height="28"/></clipPath>
+            <circle cx="26" cy="26" r="14" fill="#0A0A15" stroke="#0EA5E9" stroke-width="2.5"/>
+            <circle cx="26" cy="26" r="14" fill="#0EA5E9" opacity="0.45" clip-path="url(#brleft)"/>
+            <line x1="26" y1="12" x2="26" y2="40" stroke="#0EA5E9" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="glyph-info">
+          <div class="glyph-name" style="color:#0EA5E9;">The Bridge</div>
+          <div class="glyph-desc">Liked by multiple groups and serves as the glue between them, facilitating new connections as a mutual friend. Designed as a circle split vertically to show how the person is in two worlds.</div>
+          <div class="glyph-player" style="color:#0EA5E9;">The Circle S1: Sammie Cimarelli</div>
+        </div>
+      </div>
+
+      <!-- Performer -->
+      <div class="glyph-row">
+        <div class="glyph-box">
+          <svg width="52" height="52">
+            <clipPath id="perleft"><rect x="12" y="12" width="14" height="28"/></clipPath>
+            <circle cx="26" cy="26" r="14" fill="#EC4899" opacity="0.25" stroke="#EC4899" stroke-width="2" stroke-dasharray="4,3"/>
+            <circle cx="26" cy="26" r="14" fill="#EC4899" clip-path="url(#perleft)"/>
+            <line x1="26" y1="12" x2="26" y2="40" stroke="#EC4899" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="glyph-info">
+          <div class="glyph-name" style="color:#EC4899;">The Performer</div>
+          <div class="glyph-desc">Presenting as a catfish/false self. Design as a dashed border to represent the lie of not revealing identity, but has a solid left half because there is partial truth to their communicated personality so they can be a convincing catfish.</div>
+          <div class="glyph-player" style="color:#EC4899;">The Circle S1: Seaburn/Rebecca, Alex/Adam, Sean (pre-reveal)</div>
+        </div>
+      </div>
+
+      <!-- Satellite -->
+      <div class="glyph-row">
+        <div class="glyph-box">
+          <svg width="52" height="52">
+            <circle cx="26" cy="26" r="14" fill="#0A0A15" stroke="#22C55E" stroke-width="2" stroke-dasharray="3,3"/>
+            <circle cx="26" cy="26" r="5" fill="#22C55E" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="glyph-info">
+          <div class="glyph-name" style="color:#22C55E;">The Satellite</div>
+          <div class="glyph-desc">Adjacent to the group but not fully inside it (specifically because she made alliances through Joey). Designed as a dotted circle around a center to represent orbiting around a group but not being the main connection.</div>
+          <div class="glyph-player" style="color:#22C55E;">The Circle S1: Miranda Bissonnette</div>
+        </div>
+      </div>
+
+      <!-- Split Identity -->
+      <div class="glyph-row">
+        <div class="glyph-box">
+          <svg width="52" height="52">
+            <clipPath id="splitl"><rect x="12" y="12" width="14" height="28"/></clipPath>
+            <clipPath id="splitr"><rect x="26" y="12" width="14" height="28"/></clipPath>
+            <circle cx="26" cy="26" r="14" fill="#A855F7" clip-path="url(#splitl)"/>
+            <circle cx="26" cy="26" r="14" fill="#F59E0B" clip-path="url(#splitr)"/>
+            <circle cx="26" cy="26" r="14" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="4,2"/>
+            <line x1="26" y1="12" x2="26" y2="40" stroke="white" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="glyph-info">
+          <div class="glyph-name" style="color:#F59E0B;">The Split Identity</div>
+          <div class="glyph-desc">One person representing two people. Designed as a purple half to represent the first person and a second half split by color, as well as a dashed border to represent that this relationship is hidden and looks like a single node. </div>
+          <div class="glyph-player" style="color:#F59E0B;">The Circle S1: Ed Eason + Tammy (his mother)</div>
+        </div>
+      </div>
+
+    </div>
+    <!-- RIGHT: LINES + MODIFIERS -->
+<div>
+  <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+    <span class="layer-badge perceived">PERCEIVED LAYER</span>
+    <span style="font-size:8.5px; color:var(--muted);">relationship lines</span>
+  </div>
+
+  <!-- Line types -->
+  <div class="glyph-row">
+    <div class="glyph-box"><svg width="52" height="20"><line x1="2" y1="10" x2="50" y2="10" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div>
+    <div class="glyph-info"><div class="glyph-name">Genuine trust</div><div class="glyph-desc">Solid thick white line to represent a relationship that appears authentic, trusting, or socially secure to the group.</div></div>
+  </div>
+
+  <div class="glyph-row">
+    <div class="glyph-box"><svg width="52" height="20"><line x1="2" y1="10" x2="50" y2="10" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="glyph-info"><div class="glyph-name">Active tension</div><div class="glyph-desc">Solid red representing visible conflict and tension.</div></div>
+  </div>
+
+  <div class="glyph-row">
+    <div class="glyph-box"><svg width="52" height="20"><line x1="2" y1="10" x2="50" y2="10" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="12,5" stroke-linecap="round"/></svg></div>
+    <div class="glyph-info"><div class="glyph-name">Suspected / unverified</div><div class="glyph-desc">Long-dashed gray line to represent that the group suspects some alliance or connection here but cannot confirm it.</div></div>
+  </div>
+
+  <div class="divider" style="margin:10px 0;"></div>
+
+  <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+    <span class="layer-badge actual">ACTUAL LAYER</span>
+    <span style="font-size:8.5px; color:var(--muted);">modifier glyphs</span>
+  </div>
+
+  <!-- Actual layer relationship types / modifiers -->
+  <div class="glyph-row">
+    <div class="glyph-box"><svg width="52" height="20"><line x1="2" y1="10" x2="50" y2="10" stroke="#EC4899" stroke-width="2.5" stroke-dasharray="8,4" stroke-linecap="round"/></svg></div>
+    <div class="glyph-info"><div class="glyph-name">Performed closeness</div><div class="glyph-desc">Dashed pink line representing a relationship where one or both sides is not fully real, even if the connection appeared genuine on the surface.</div></div>
+  </div>
+
+  <div class="glyph-row">
+    <div class="glyph-box"><svg width="52" height="20"><line x1="2" y1="10" x2="50" y2="10" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="glyph-info"><div class="glyph-name">Broken and repaired</div><div class="glyph-desc">Solid yellow represents that this relationship fractured at some point and was rebuilt beneath the visible social surface.</div></div>
+  </div>
+
+  <div class="glyph-row">
+    <div class="glyph-box">
+      <svg width="52" height="36">
+        <line x1="2" y1="18" x2="50" y2="18" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3,2"/>
+        <circle cx="26" cy="18" r="6" fill="white"/>
+        <line x1="26" y1="10" x2="26" y2="12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="glyph-info"><div class="glyph-name">Debt owed</div><div class="glyph-desc">Filled circle with stem where the stem points toward the person who is owed because of a past favor by the other.</div></div>
+  </div>
+
+  <div class="glyph-row">
+    <div class="glyph-box">
+      <svg width="52" height="36">
+        <line x1="2" y1="18" x2="50" y2="18" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="20" y1="10" x2="32" y2="26" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="32" y1="10" x2="20" y2="26" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="glyph-info"><div class="glyph-name">Betrayal</div><div class="glyph-desc">X means a planned backstab.</div></div>
+  </div>
+
+  <div class="glyph-row">
+    <div class="glyph-box">
+      <svg width="52" height="36">
+        <line x1="2" y1="18" x2="50" y2="18" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3,2"/>
+        <polyline points="22,8 26,14 30,8 34,22 26,22" fill="none" stroke="#EC4899" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="glyph-info"><div class="glyph-name">Exposed</div><div class="glyph-desc">Pink lightning bolt represents a truth being exposed that causes a relationship on this line to alter.</div></div>
+  </div>
+
+  <div class="glyph-row">
+    <div class="glyph-box">
+      <svg width="52" height="36">
+        <line x1="2" y1="18" x2="44" y2="18" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <circle cx="46" cy="18" r="5" fill="#94A3B8"/>
+      </svg>
+    </div>
+    <div class="glyph-info"><div class="glyph-name">Directionality</div><div class="glyph-desc">Line representing the real relationship between people as follows: Dot on both ends = mutual. One dot = one-directional. The side that the dot lies on is the side that values the relationship more deeply.</div></div>
+  </div>
+
+  <div class="glyph-row">
+    <div class="glyph-box">
+      <svg width="52" height="36">
+        <line x1="2" y1="18" x2="22" y2="18" stroke="#94A3B8" stroke-width="1.5"/>
+        <line x1="26" y1="10" x2="26" y2="28" stroke="#EC4899" stroke-width="3" stroke-linecap="round"/>
+        <line x1="30" y1="18" x2="50" y2="18" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,3"/>
+      </svg>
+    </div>
+    <div class="glyph-info"><div class="glyph-name">Information blocked</div><div class="glyph-desc">Pink vertical bar crossing a line to represent information being withheld from one person to the next.</div></div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 3 — NETWORK MAP: PERCEIVED LAYER
+═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">THE CIRCLE, SEASON 1 — FULL CAST</div>
+      <h2>Perceived Network Map</h2>
+      <span class="layer-badge perceived" style="margin-bottom:4px;">PERCEIVED LAYER</span>
+      <p style="font-size:9.5px; color:var(--muted);"> This layer is created solely based on what the group would understand by reading the messages and seeing the ranks</p>
+    </div>
+    <div class="page-folio">PAGE 02</div>
+  </div>
+
+<div style="text-align:center; margin-bottom:12px;">
+  <img
+    src="Frame 1.png"
+    alt="Perceived Layer Network Map"
+    style="
+      width: 100%;
+      max-width: 170mm;
+      display: block;
+      margin: 0 auto;
+      border-radius: 4px;
+    "
+  />
+</div>
+
+<!-- Simplified perceived-layer legend -->
+<div style="margin-top: 28px; display:flex; gap:36px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+
+  <!-- Genuine Trust -->
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="56" height="12">
+      <line x1="2" y1="6" x2="54" y2="6"
+            stroke="white"
+            stroke-width="4"
+            stroke-linecap="round"/>
+    </svg>
+    <span style="color:var(--muted); font-size:11px;">Genuine trust</span>
+  </div>
+
+  <!-- Suspected / Unverified -->
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="56" height="12">
+      <line x1="2" y1="6" x2="54" y2="6"
+            stroke="#94A3B8"
+            stroke-width="2"
+            stroke-dasharray="10,5"
+            stroke-linecap="round"/>
+    </svg>
+    <span style="color:var(--muted); font-size:11px;">Suspected / unverified</span>
+  </div>
+
+</div>
+
+<!-- Explanatory note -->
+<p style="
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  max-width: 100%;
+">
+  From just messages and rankings, alliances were generally viewed as genuine and internal conflict did not surface from secrecy. Although no one knew for certain who was a catfish, players were often fairly confident that the people they trusted most were authentic. As a result, nearly all major relationships appear as solid trust lines, while only Alana remains marked as suspected and unverified because all of the group was uncertain about her authenticity immediately, and she was eliminated first.
+</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 4 — NETWORK MAP: ACTUAL LAYER
+═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">THE CIRCLE, SEASON 1 — FULL CAST</div>
+      <h2>Network Map</h2>
+      <span class="layer-badge actual" style="margin-bottom:4px;">ACTUAL LAYER</span>
+      <p style="font-size:9.5px; color:var(--muted);">The same network with modifier glyphs added to encode what really happened on the inside of relationships without using words and instead using symbols. If a relationship is denoted ith two white lines, that means genuine trust was maintained in the real and actual layers. </p>
+    </div>
+    <div class="page-folio">PAGE 03</div>
+  </div>
+
+  <!-- Actual layer map exported from Figma -->
+<div style="text-align:center; margin-bottom:12px;">
+  <img
+    src="Frame 2.png"
+    alt="Actual Layer Network Map"
+    style="
+      width: 100%;
+      max-width: 170mm;
+      display: block;
+      margin: 0 auto;
+      border-radius: 4px;
+    "
+  />
+</div>
+
+
+  <!-- Simplified actual-layer legend -->
+<div style="margin-top: 28px; display:flex; gap:36px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+
+  <!-- Debt Owed -->
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="56" height="20">
+      <line x1="2" y1="10" x2="54" y2="10"
+            stroke="#94A3B8"
+            stroke-width="1.5"
+            stroke-dasharray="3,2"/>
+      <circle cx="28" cy="10" r="6" fill="white"/>
+      <line x1="28" y1="2" x2="28" y2="4"
+            stroke="white"
+            stroke-width="2"
+            stroke-linecap="round"/>
+    </svg>
+    <span style="color:var(--muted); font-size:11px;">Debt owed</span>
+  </div>
+
+  <!-- Performed Closeness -->
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="56" height="12">
+      <line x1="2" y1="6" x2="54" y2="6"
+            stroke="#EC4899"
+            stroke-width="3"
+            stroke-dasharray="8,4"
+            stroke-linecap="round"/>
+    </svg>
+    <span style="color:var(--muted); font-size:11px;">Performed closeness</span>
+  </div>
+
+  <!-- Broken and Repaired -->
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="56" height="12">
+      <line x1="2" y1="6" x2="54" y2="6"
+            stroke="#F59E0B"
+            stroke-width="3"
+            stroke-linecap="round"/>
+    </svg>
+    <span style="color:var(--muted); font-size:11px;">Broken and repaired</span>
+  </div>
+
+  <!-- Exposed -->
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="30" height="24">
+      <polyline points="8,2 12,10 18,2 20,20 10,20"
+                fill="none"
+                stroke="#EC4899"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+                stroke-linecap="round"/>
+    </svg>
+    <span style="color:var(--muted); font-size:11px;">Exposed</span>
+  </div>
+
+  <!-- Betrayal / Mutual Unknown -->
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="24" height="24">
+      <line x1="4" y1="4" x2="20" y2="20"
+            stroke="#F59E0B"
+            stroke-width="3"
+            stroke-linecap="round"/>
+      <line x1="20" y1="4" x2="4" y2="20"
+            stroke="#F59E0B"
+            stroke-width="3"
+            stroke-linecap="round"/>
+    </svg>
+    <span style="color:var(--muted); font-size:11px;">Mutual unknown</span>
+  </div>
+
+  <!-- Wrongful Read -->
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="24" height="24">
+      <line x1="4" y1="4" x2="20" y2="20"
+            stroke="#EF4444"
+            stroke-width="3"
+            stroke-linecap="round"/>
+      <line x1="20" y1="4" x2="4" y2="20"
+            stroke="#EF4444"
+            stroke-width="3"
+            stroke-linecap="round"/>
+    </svg>
+    <span style="color:var(--muted); font-size:11px;">Wrongful read</span>
+  </div>
+
+  <!-- Directionality -->
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="56" height="20">
+      <line x1="8" y1="10" x2="46" y2="10"
+            stroke="#94A3B8"
+            stroke-width="1.5"
+            stroke-dasharray="3,2"/>
+      <circle cx="46" cy="10" r="3" fill="#94A3B8"/>
+    </svg>
+    <span style="color:var(--muted); font-size:11px;">Directionality</span>
+  </div>
+
+</div>
+
+  <p style="
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+  max-width: 100%;
+">
+ <strong style="color:var(--light);">Joey ↔ Shubham:</strong> The genuine trust line is maintained because their alliance was always stable, and the debt owed node is pointed toward Shubie because it shows how Joey's victory depended heavily on Shubies's loyalty. Despite entering the game very skeptical of socially strategic players, Shubie consistently defended Joey to everyone, repeatedly ranked Joey highly, and he placed him first in the final ratings, giving Joey support at the moment that determined the winner.
+ <br><br>
+
+
+<strong style="color:var(--light);">Joey ↔ Sammie:</strong> This relationship was genuine, but the yellow broken-and-repaired signifies when their trust was temporarily strained because Joey ranked Sammie lower than expected during one of the ratings. Sammie was hurt and questioned Joey's loyalty, while Joey worried that his decision might've damaged one of his closest alliances. They later talked through the misunderstanding, built their trust back, and continued to support one another.
+<br><br>
+
+
+ <strong style="color:var(--light);">Shubham ↔ Sammie:</strong> This remains a plain genuine trust in the perceived and actual layer with no modifier because there was no hidden identity, major betrayal, or asymmetry between them.
+ <br><br>
+
+
+ <strong style="color:var(--light);">Joey ↔ Rebecca:</strong> This relationship appears as genuine trust on the surface, but the performed closeness modifier shows that Joey was bonding with Rebecca who was a catfish persona for Seaburn. The emotional connection was real from Joey's side but he was trusting someone who didn’t fully exist. Despite this, when Joey came to know that Rebecca was a catfish, Joey reacted with surprise and acceptance, so the emotional connection was still real even though he was catfished. <br><br>
+
+
+
+<strong style="color:var(--light);"> Adam ↔ Rebecca:</strong> This line is performed closeness because both Alex and Seaburn were interacting through catfish personalities. During their private chats, Adam flirted with Rebecca and even invited her on a virtual date, while Rebecca responded warmly and encouraged the connection. The yellow betrayal symbol emphasizes that each participant was deceiving the other. At the same time, Alex believed he was building a romantic connection with a real woman, while Seaburn believed he was speaking to a genuine version of Adam. Their relationship was emotionally sincere, but it was built on fake personas. <br><br>
+
+
+<strong style="color:var(--light);">Sammie ↔ Sean:</strong> The exposed symbol connects directly to Sean revealing that she had been using another person's photos to appear skinnier. Sammie first believed she was getting to know the fake person shown in Sean's profile pictures, but after Sean shared her real photos and explained why she felt pressure to hide her appearance, the relationship shifted. Sean strengthened relationships by turning to honesty and vulnerability. Sammie responded with support, so the connection did not collapse and instead became more genuine. <br><br>
+
+
+ <strong style="color:var(--light);">Joey ↔ Miranda:</strong> The directionality marker shows that the relationship was more emotionally weighted on Miranda’s side toward Joey. They had a real flirtatious connection, but Miranda's romantic attachment became clearer after she visited Joey, while Joey's bond with her was less important to him and the game. <br><br>
+
+
+ <strong style="color:var(--light);">Joey ↔ Ed + Tammy:</strong> The performed closeness modifier shows that Joey believed he was forming a relationship with one person, Ed, but the profile was actually Ed Tammy. The deception was not a fake photo catfish which made things even more unexpected. 
+ <br><br>
+
+
+ <strong style="color:var(--light);">Alana ↔ Group:</strong> The red wrongful-read symbol shows that the group interpreted Alana as fake even though she was playing as herself. This was a failed reading by the network.
+</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 5 — SENTENCES 1–5 (UNIVERSAL)
+═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">THE WRITING SYSTEM IN USE</div>
+      <h2>Ten Sentences</h2>
+      <p style="font-size:9.5px; color:var(--muted); max-width:160mm;">Each diagram below represents a relationship between two known people that can be understood by a reader. A reader who knows the glyphs can interpret the relationship directly from the symbols and doesn't need any writing prompts. These ten sentences are intentionally <em>not</em> drawn from The Circle to show how this system can be used to represent universally many social networks, though these dynamics may require the definition of more node glyphs to better represent the people within the social network. These example only the generic node types (Nucleus, Vault, Bridge, Performer, Satellite, Split Identity) to demonstrate that this writing system describes any social network as well as possible, like a friend group, a classroom, another gameshow, etc. Each card decomposes into three labelled readings: PERCEIVED (what the network sees), ACTUAL (what is really happening), and COMBINED (which is the interpreted relationship that's only understood when both are read together). These are only EXAMPLES and represent a subset of all possible relationships. </p>
+    </div>
+    <div class="page-folio">PAGE 04</div>
+  </div>
+
+  <!-- SENTENCE 01 — Nucleus ↔ Vault — Genuine trust + Debt owed → Obligated alliance -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">01</span>
+      <span class="sentence-title">Beneficial Alliance</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="200" height="70">
+          <circle cx="30" cy="35" r="18" fill="#A855F7"/>
+          <line x1="30" y1="15" x2="30" y2="9" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="30" y1="55" x2="30" y2="61" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="10" y1="35" x2="4" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="50" y1="35" x2="56" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="50" y1="35" x2="148" y2="35" stroke="white" stroke-width="2.5"/>
+          <image href="Frame 4.png" x="90" y="10" width="20" height="20"/>
+          <circle cx="170" cy="35" r="18" fill="#0A0A15" stroke="#6366F1" stroke-width="2.5"/>
+          <rect x="161" y="26" width="18" height="18" fill="#6366F1" rx="1"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#A855F7;">Nucleus</span>
+          <span style="font-size:7.5px; color:#6366F1;">Vault</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>The Nucleus and the Vault are loyal allies with genuine trust that is known by the group</div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>The Nucleus owes the Vault because the Vault once did something to help or protect the Nucleus</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Beneficial alliance: A relationship with real closeness that is also accompanied by willingness and recognition of need to help each other out</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTENCE 02 — Performer ↔ Nucleus — Genuine trust + Exposed → Asymmetric reveal -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">02</span>
+      <span class="sentence-title">Fabrication Exposure</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="200" height="70">
+          <clipPath id="u2pl"><rect x="12" y="17" width="18" height="36"/></clipPath>
+          <circle cx="30" cy="35" r="18" fill="#EC4899" opacity="0.25" stroke="#EC4899" stroke-width="2" stroke-dasharray="5,3"/>
+          <circle cx="30" cy="35" r="18" fill="#EC4899" clip-path="url(#u2pl)"/>
+          <line x1="30" y1="17" x2="30" y2="53" stroke="#EC4899" stroke-width="2"/>
+          <line x1="50" y1="35" x2="148" y2="35" stroke="white" stroke-width="2.5"/>
+          <polyline points="93,22 97,30 101,22 105,40 98,40" fill="none" stroke="#EC4899" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="170" cy="35" r="18" fill="#A855F7"/>
+          <line x1="170" y1="15" x2="170" y2="9" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="170" y1="55" x2="170" y2="61" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="150" y1="35" x2="144" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="190" y1="35" x2="196" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#EC4899;">Performer</span>
+          <span style="font-size:7.5px; color:#A855F7;">Nucleus</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>The performer and the Nucleus are in a close trusted friendship that the group recognizes</div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>The performer being fake/presenting a different persona to the Nucleus all along, and the truth has just been exposed</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Fabrication Exposure: A relationship that was revealed to be fake on one side. The nucleus' version of the relationship just collapsed and the performer was exposed for their genuine relationship or feelings toward the Nucleus</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTENCE 03 — Performer ↔ Performer — Genuine trust + Betrayal X → Mutual performed intimacy -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">03</span>
+      <span class="sentence-title">Mutual Performance</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="200" height="70">
+          <clipPath id="u3pl"><rect x="12" y="17" width="18" height="36"/></clipPath>
+          <circle cx="30" cy="35" r="18" fill="#EC4899" opacity="0.25" stroke="#EC4899" stroke-width="2" stroke-dasharray="5,3"/>
+          <circle cx="30" cy="35" r="18" fill="#EC4899" clip-path="url(#u3pl)"/>
+          <line x1="30" y1="17" x2="30" y2="53" stroke="#EC4899" stroke-width="2"/>
+          <line x1="50" y1="35" x2="148" y2="35" stroke="white" stroke-width="2.5"/>
+          <line x1="92" y1="25" x2="108" y2="45" stroke="#F59E0B" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="108" y1="25" x2="92" y2="45" stroke="#F59E0B" stroke-width="2.8" stroke-linecap="round"/>
+          <clipPath id="u3pr"><rect x="152" y="17" width="18" height="36"/></clipPath>
+          <circle cx="170" cy="35" r="18" fill="#EC4899" opacity="0.25" stroke="#EC4899" stroke-width="2" stroke-dasharray="5,3"/>
+          <circle cx="170" cy="35" r="18" fill="#EC4899" clip-path="url(#u3pr)"/>
+          <line x1="170" y1="17" x2="170" y2="53" stroke="#EC4899" stroke-width="2"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#EC4899;">Performer</span>
+          <span style="font-size:7.5px; color:#EC4899;">Performer</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>Two people who look to the group to be building genuine rapport with each other </div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>Both are performers who are faking their persona and neither knows the other is also performing</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Mutual performance: Both sides of a relationship are fabricated and neither person knows.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTENCE 04 — Split Identity ↔ Vault — Genuine trust + Performed closeness → Split-identity bond -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">04</span>
+      <span class="sentence-title">Split Identity</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="200" height="70">
+          <clipPath id="u4pl"><rect x="12" y="17" width="18" height="36"/></clipPath>
+          <clipPath id="u4pr"><rect x="30" y="17" width="18" height="36"/></clipPath>
+          <circle cx="30" cy="35" r="18" fill="#A855F7" clip-path="url(#u4pl)"/>
+          <circle cx="30" cy="35" r="18" fill="#F59E0B" clip-path="url(#u4pr)"/>
+          <circle cx="30" cy="35" r="18" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="4,2"/>
+          <line x1="30" y1="17" x2="30" y2="53" stroke="white" stroke-width="2"/>
+          <line x1="50" y1="35" x2="148" y2="35" stroke="white" stroke-width="2.5"/>
+          <line x1="50" y1="44" x2="148" y2="44" stroke="#EC4899" stroke-width="2" stroke-dasharray="7,4"/>
+          <circle cx="170" cy="35" r="18" fill="#0A0A15" stroke="#6366F1" stroke-width="2.5"/>
+          <rect x="161" y="26" width="18" height="18" fill="#6366F1" rx="1"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#F59E0B;">Split Identity</span>
+          <span style="font-size:7.5px; color:#6366F1;">Vault</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>A close friendship between the Vault and a close trusted person they confide in</div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>That "one trusted person" (Split-Identity) represents two people where every thought/secret etc. the Vault has shared has reached both people and the Vault doesn't know that a second person is informed within this relationship.</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Split-identity: A relationship seeming to be formed with one person but actually communicated to 2 people. Real life example: You have a best friend who you tell everything to, even if it's about your other friends who don't know that information will be shared to the bestfriend.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTENCE 05 — Bridge ↔ group — Suspected/unverified + Wrongful read X → Wrongful read -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">05</span>
+      <span class="sentence-title">Wrongful Read</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="200" height="70">
+          <clipPath id="u5bl"><rect x="12" y="17" width="18" height="36"/></clipPath>
+          <circle cx="30" cy="35" r="18" fill="#0EA5E9" opacity="0.4" clip-path="url(#u5bl)"/>
+          <circle cx="30" cy="35" r="18" fill="#0A0A15" stroke="#0EA5E9" stroke-width="2.5"/>
+          <circle cx="30" cy="35" r="18" fill="#0EA5E9" opacity="0.45" clip-path="url(#u5bl)"/>
+          <line x1="30" y1="17" x2="30" y2="53" stroke="#0EA5E9" stroke-width="2"/>
+          <line x1="50" y1="35" x2="148" y2="35" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="12,5"/>
+          <line x1="90" y1="25" x2="110" y2="45" stroke="#EF4444" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="110" y1="25" x2="90" y2="45" stroke="#EF4444" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="162" cy="28" r="8" fill="#0A0A15" stroke="#94A3B8" stroke-width="1.5"/>
+          <circle cx="178" cy="35" r="8" fill="#0A0A15" stroke="#94A3B8" stroke-width="1.5"/>
+          <circle cx="160" cy="46" r="8" fill="#0A0A15" stroke="#94A3B8" stroke-width="1.5"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#0EA5E9;">Bridge</span>
+          <span style="font-size:7.5px; color:#94A3B8;">the group</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>The group quietly suspects the Bridge of hiding something, or being fake. </div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>The Bridge is acting in complete good faith and the group's suspicion is unfounded</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Wrongful read: A relationship where one misinterprets a person and fail to give them a chance</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 6 — SENTENCES 6–10 (UNIVERSAL)
+═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">THE WRITING SYSTEM IN USE</div>
+      <h2>Ten Sentences — continued</h2>
+      <p style="font-size:9.5px; color:var(--muted); max-width:160mm;">Sentences six through ten to show the universality of this language. Emphasis on how even though specific words are not encoded within the symbols, the relationships are interpretable based on the symbols, allowing it to be transcribed. Not like emojis where meanings are too broad because each line in this writing system corresponds to one meaning or event type.</p>
+    </div>
+    <div class="page-folio">PAGE 05</div>
+  </div>
+
+  <!-- SENTENCE 06 — Bridge ↔ Vault — Active tension + Broken and repaired → Quiet reconciliation -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">06</span>
+      <span class="sentence-title">Quiet Resolution</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="200" height="70">
+          <clipPath id="u6bl"><rect x="12" y="17" width="18" height="36"/></clipPath>
+          <circle cx="30" cy="35" r="18" fill="#0A0A15" stroke="#0EA5E9" stroke-width="2.5"/>
+          <circle cx="30" cy="35" r="18" fill="#0EA5E9" opacity="0.45" clip-path="url(#u6bl)"/>
+          <line x1="30" y1="17" x2="30" y2="53" stroke="#0EA5E9" stroke-width="2"/>
+          <line x1="50" y1="31" x2="148" y2="31" stroke="#EF4444" stroke-width="2.5"/>
+          <line x1="50" y1="42" x2="148" y2="42" stroke="#F59E0B" stroke-width="2.5"/>
+          <circle cx="170" cy="35" r="18" fill="#0A0A15" stroke="#6366F1" stroke-width="2.5"/>
+          <rect x="161" y="26" width="18" height="18" fill="#6366F1" rx="1"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#0EA5E9;">Bridge</span>
+          <span style="font-size:7.5px; color:#6366F1;">Vault</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>Open, visible conflict between the Bridge and the Vault</div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>The Bridge and the Vault privately repair the conflict and any the public tension is just a residue of the previous tension</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Quiet resolution: A relationship that outsiders may think twice about due to past conflict, but is internally resolved </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTENCE 07 — Nucleus ↔ Bridge — Genuine trust + Debt + Betrayal X → Manufactured obligation -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">07</span>
+      <span class="sentence-title">Resented Obligation</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="200" height="70">
+          <circle cx="30" cy="35" r="18" fill="#A855F7"/>
+          <line x1="30" y1="15" x2="30" y2="9" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="30" y1="55" x2="30" y2="61" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="10" y1="35" x2="4" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="50" y1="35" x2="56" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="50" y1="35" x2="148" y2="35" stroke="white" stroke-width="2.5"/>
+          <line x1="110" y1="25" x2="126" y2="45" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="126" y1="25" x2="110" y2="45" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+          <clipPath id="u7br"><rect x="152" y="17" width="18" height="36"/></clipPath>
+          <circle cx="170" cy="35" r="18" fill="#0A0A15" stroke="#0EA5E9" stroke-width="2.5"/>
+         <image href="Frame 4.png" x="110" y="2" width="20" height="20"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#A855F7;">Nucleus</span>
+          <span style="font-size:7.5px; color:#0EA5E9;">Bridge</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>A loyal alliance between the Nucleus and  the bridge that everyone in the group recognizes</div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>The Bridge is owed some social debt by the Nucleus and the Nucleus is planning a backstab for it.</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Resented obligation: A relationship where someone owes another but doesn't want to and is actively looking to escape it by betraying them.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTENCE 08 — Vault ↔ Nucleus — Genuine trust + Information blocked → Selective truth -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">08</span>
+      <span class="sentence-title">Selective Truth</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="200" height="70">
+          <circle cx="30" cy="35" r="18" fill="#0A0A15" stroke="#6366F1" stroke-width="2.5"/>
+          <rect x="21" y="26" width="18" height="18" fill="#6366F1" rx="1"/>
+          <line x1="50" y1="35" x2="148" y2="35" stroke="white" stroke-width="2.5"/>
+          <line x1="99" y1="20" x2="99" y2="50" stroke="#EC4899" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="170" cy="35" r="18" fill="#A855F7"/>
+          <line x1="170" y1="15" x2="170" y2="9" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="170" y1="55" x2="170" y2="61" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="150" y1="35" x2="144" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="190" y1="35" x2="196" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#6366F1;">Vault</span>
+          <span style="font-size:7.5px; color:#A855F7;">Nucleus</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>Two trusting allies, the Vault and the Nucleus</div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>The Vault is withholding information from the Nucleus</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Selective truth: A relationship where the friendship is real, but one person will still not share everything</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTENCE 09 — Satellite ↔ Nucleus — Genuine trust + Directionality → Asymmetric investment -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">09</span>
+      <span class="sentence-title">Unequal Investment</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="200" height="70">
+          <circle cx="30" cy="35" r="18" fill="#0A0A15" stroke="#22C55E" stroke-width="2" stroke-dasharray="3,3"/>
+          <circle cx="30" cy="35" r="6" fill="#22C55E" opacity="0.7"/>
+          <line x1="50" y1="35" x2="148" y2="35" stroke="white" stroke-width="2.5"/>
+          <circle cx="54" cy="35" r="5.5" fill="white"/>
+          <circle cx="170" cy="35" r="18" fill="#A855F7"/>
+          <line x1="170" y1="15" x2="170" y2="9" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="170" y1="55" x2="170" y2="61" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="150" y1="35" x2="144" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="190" y1="35" x2="196" y2="35" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#22C55E;">Satellite</span>
+          <span style="font-size:7.5px; color:#A855F7;">Nucleus</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>A friendship between the Satellite and the Nucleus</div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>The Satellite values this friendship much more than the nucleus</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Unequal investment: a relationship that is one-sided</div>
+      </div>
+    </div>
+  </div>
+
+<!-- SENTENCE 10 — You (Nucleus) suspect a Satellite — Suspected/unverified + Directionality → Misplaced suspicion -->
+  <div class="sentence-block">
+    <div class="sentence-header">
+      <span class="sentence-num">10</span>
+      <span class="sentence-title">Outcast Creation</span>
+      <span class="layer-badge neutral" style="margin-left:auto; margin-bottom:0;">UNIVERSAL</span>
+    </div>
+    <div class="sentence-body">
+      <div class="sentence-diagram">
+        <svg width="240" height="80">
+          <!-- "You" = Nucleus on the far left -->
+          <circle cx="25" cy="40" r="16" fill="#A855F7"/>
+          <line x1="25" y1="22" x2="25" y2="16" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="25" y1="58" x2="25" y2="64" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="7" y1="40" x2="1" y2="40" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="43" y1="40" x2="49" y2="40" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+          <!-- Suspected / unverified line (long-dashed gray) from Nucleus to Satellite -->
+          <line x1="49" y1="40" x2="97" y2="40" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="10,5"/>
+          <!-- Satellite in the middle -->
+          <circle cx="115" cy="40" r="18" fill="#0A0A15" stroke="#22C55E" stroke-width="2" stroke-dasharray="3,3"/>
+          <circle cx="115" cy="40" r="6" fill="#22C55E" opacity="0.7"/>
+          <!-- Genuine trust line from Satellite to the group, directionality dot on the Satellite side -->
+          <line x1="133" y1="40" x2="190" y2="40" stroke="white" stroke-width="2.5"/>
+          <circle cx="137" cy="40" r="5" fill="white"/>
+          <!-- Group cluster on the far right -->
+          <circle cx="200" cy="32" r="8" fill="#0A0A15" stroke="#94A3B8" stroke-width="1.5"/>
+          <circle cx="216" cy="40" r="8" fill="#0A0A15" stroke="#94A3B8" stroke-width="1.5"/>
+          <circle cx="198" cy="50" r="8" fill="#0A0A15" stroke="#94A3B8" stroke-width="1.5"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; padding:0 4px;">
+          <span style="font-size:7.5px; color:#A855F7;">Nucleus</span>
+          <span style="font-size:7.5px; color:#22C55E; margin-left:32px;">Satellite</span>
+          <span style="font-size:7.5px; color:#94A3B8;">the group</span>
+        </div>
+      </div>
+      <div class="sentence-readings">
+        <div class="reading-line perceived"><span class="reading-label">PERCEIVED</span>The nucleus suspects that the Satellite might be fake or is hiding something. The rest of the group and the satellite seem to have a genuine relationship.  </div>
+        <div class="reading-line actual"><span class="reading-label">ACTUAL</span>The Satellite is not fake or suspicious, and is also investing more into the group than the group cares about them.</div>
+        <div class="reading-line combined" style="margin-top:4px; font-size:11px;"><span class="reading-label" style="color:var(--purple); opacity:1;">COMBINED</span>Outcast creation: A relationship where suspicion is brewing from one member of a group about another member and other group members do not show equal care for this member though this member is genuine and authentic</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 7 — ARTIST'S STATEMENT
+═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">CREATIVE PROJECT</div>
+      <h2>Artist's Statement</h2>
+    </div>
+    <div class="page-folio">PAGE 06</div>
+  </div>
+
+  <div class="statement-section">
+    <h3>Project Impetus & Creation Process</h3>
+    <p>I recently finished watching The Circle Season 1, and I was immediately intrigued by how the game operates within a social network built on alliances and that relationships are quite different internally than on the surface, especially because this game allows for players to create fake personas without informing other players. Because strangers can’t see each other within the game, every friendship, romance, or betrayal is seen and built only through messages and rankings. When first coming up with this project, I was inspired to build a writing system related to social networks within TV shows because I’ve always found social relationships hard to keep track of, specifically due to a lack of discreet communication methods between community members to easily understand the internal relationship status of others as it actively changes. Understanding this relationship within a community is important, because it helps with knowing how to act around those people and how to help foster healthy relationships within the community. I specifically wanted to focus on a TV show, because 1. I love TV of any kind 2. As a viewer in a TV show, one is able to see conversations from all perspectives that reveal internal relationships, while characters within the show cannot, making it easier for a viewer to diagnose the difference between perceived and actual reality within a social dynamic. Within the Circle, what interested me most was that every relationship on the show exists in two versions. One was what the players believed, constructed only from what they could read and rank, and another based on what the audience sees, where we know who is catfishing, who is betraying another player, or who is more emotionally invested in a relationship.</p>
+    <p>While watching the show, I took inspiration and guidance from writing systems we studied throughout the semester. Cuneiform, Aztec glyphs, hieroglyphs, and even emojis all provide ways to record meaning, but they generally capture only the visible and publicly recognized layer of reality. None of them were designed to record the gap between what people present to one another and what is actually happening underneath. Because of this, I wanted to design a writing system that could encode both layers at once so that a reader could look at a diagram and interpret the general relationship between two people without needing any explanatory words.</p>
+  </div>
+
+  <div class="statement-section">
+    <h3>How the System Works</h3>
+    <p>The writing system is semasiographic which means that it communicates meaning through visual symbols and signs instead of encoding spoken language. It is designed with three components: </p>
+    <p>1. Node glyphs to represent the social roles/characters individuals play within a network. For the Circle, I created character personalities called The Nucleus, Vault, Bridge, Performer, Satellite, and Split Identity, each of which have a distinct symbol assigned to them to relate to their personality. For example, the Vault contains a locked square because this person keeps secrets well, while the Satellite is surrounded by a dotted ring because it is adjacent to the group but not fully in it. In order to represent social networks more universally, more characters can be created and added to better represent community members’ personality within the group dynamic. 
+</p>
+    <p>2. Relationship lines to encode the perceived layer of relationships between group members. Solid white lines represent genuine trust between members, gray dashed lines indicate one person’s suspicion about the other person’s intentions, and red lines mark visible tension between members.</p>
+    <p>3. Modifier glyphs to be placed on top of relationship lines to encode the actual layer of relationship status and internal experiences. These include symbols for performed closeness, debt owed, betrayal, revelation, asymmetrical investment, and wrongful interpretation.</p>
+    <p>The most important feature of the system, especially when symbols are read on their own instead of in a larger map, is that these components that make up one relationship are read together. The perceived layer and the actual layer combine to produce a third meaning that explains a deeper social meaning than when read apart, as you can see in the “Ten Sentences” made more broadly for all social networks.</p>
+  </div>
+
+  <div class="statement-section">
+    <h3>Why it is a Writing System</h3>
+    <p>This project is intended as a true writing system rather than a set of illustrations, and this is most clearly demonstrated in the "Ten Sentences" section. These examples are deliberately not tied to The Circle and use only the glyph vocabulary to describe relationships that can occur in any social dynamic, like a friend group, team, classroom, etc. </p>
+    <p>If someone were to learn the glyph key, they would be able to interpret relationships generally from each diagram, directly from the symbols themselves. The accompanying text functions as a translation to break down the perceived, actual, and combined layers, but the meaning is fully derived from the diagram on its own.</p>
+    <p>When learning about emoji writing, we thought carefully about whether emojis were considered a writing system. For me, I determined that they weren’t because their interpretations were far too wide to correspond to one single emotion or idea, especially because cultural context often determines the meanings of emojis. In my system, however, each glyph has a specific semantic value and also combines with other glyphs with the same consistent rules, making interpretations less broad or culturally impacted, making the system readable as writing. </p>
+  </div>
+
+  <div class="statement-section">
+    <h3>What Point this Project Makes About Writing</h3>
+    <p>Writing has been historically used to record details that are deemed necessary to preserve and track, and this project makes the point that documenting relationships is necessary and important. Cuneiform was used to record debts and transactions, while Aztec glyphs recorded political alliances and hieroglyphs recorded rituals and lineages. More modern digital writing through emojis records emotions in a broad sense, but doesn’t always pinpoint them specifically. None of these systems were designed to represent the difference between appearance and reality in social life, and this difference sometimes contains meaningful information because life is run by relationships between people, whether that is student to teacher, friend to friend, parent to child, or boss to employer. Even more, this project argues that social relationships today are often perceived differently than they actually stand, and identifying those differences is important to understanding social dynamics and helping people. For example, in an abusive relationship, wrongful treatment is often not visible to an outsider, but using this writing system, a person can communicate what is happening internally to an outsider in a discreet manner. In this way, this writing system documents relationships, and preservation of relationships matters because it can help to educate those in the future about relationship dynamics, and it can facilitate action within a community by transferring ideas that would otherwise be difficult to communicate. Through its design and the transcriptions in the Circle network map and 10 sentences, the writing system also makes the point that diagrams can serve as a simple writing tool that can still clearly communicate important relationship dynamics to community members.</p>
+ 
+  </div>
+
+  <div class="statement-section">
+    <h3>Scholarly Sources</h3>
+    <p>In <em>Grooming, Gossip and the Evolution of Language</em>, Robin Dunbar explains how non-human primates used to maintain friendships and alliances through physical grooming, which is the act of cleaning one another's fur. More specifically, he highlighted how this physical grooming allowed them to  strengthen their social bonds through attention and touch. He then highlighted how grooming can only be done with a limited number of partners, which is why it worked for smaller primate groups. However, as humans evolved to live in much larger and more complex social groups, Dunbar argued that language evolved as an efficient replacement for grooming, allowing humans to bond through conversation rather than touch. Within this conversation, Dunbar highlights how gossip became a major form of "vocal grooming”, estimating that about two-thirds of human conversation is devoted to social topics related to who trusts whom, alliances between people, how alliances have broken, and who has violated norms. This directly relates to my project because it emphasizes how one of language's original functions was to track hidden social structure, and my writing system takes this language basis and creates symbols to record a key part of human interaction, which is diagnosis of relationships. </p>
+    <p>Another source I looked into was, Lea Ellwardt, Christian Steglich, and Rafael Wittek's article, "The Co-evolution of Gossip and Friendship in Workplace Social Networks”. This source highlighted how relationships and the information circulating about them develop together over time. For example, they found that employees are more likely to exchange gossip with people they already consider friends, that this gossip strengthens those friendships, and that relationships and private information develop together. This influenced my design of the writing system to create perceived and actual layers because, as supported by the article, visible relationships are shaped by hidden secrets and exchanges of information. Their study helped me shape the writing system in a way that captures how social networks are not understood solely by who is connected, but also by what information is circulating beneath those connections.
+</p>
+    <p>Together, these sources suggest that communication has always been centered around understanding relationships and social structure and my project extends that insight by showing how relationships themselves can be represented in writing. </p>
+ 
+  </div>
+
+  <div class="statement-section">
+    <h3>How It Connects to Course Material</h3>
+    <p>This project most directly was inspired by the Aztec writing unit and Gordon Whittaker's discussion of how Aztec glyphs were a structured visual system. In the Whittaker reading from class, Whittaker shows that Aztec signs could represent names, titles, places, dates, and political relationships (Whittaker 53). This allowed scribes to capture historical and social information through carefully organized symbols like how my system attempts to. Within the Aztec society, rulers were linked to others through relationships like marriage, tribute, etc.. My project applies a similar semasiographic logic to current social networks using node glyphs and relationship modifiers. </p>
+    <p>In addition to Aztec glyphs, my writing system relates to Cuneiform, which we studied early in the semester as an early form of writing. In our Henry Rogers reading, he explains how early written records were administrative documents that were used to track goods, quantities, and debts or barters. This idea directly relates to my creation of the debt-owed symbol in my system. I wanted to create a social equivalent of debt and obligation, similar to how cuneiform tablets recorded economic obligations. </p>
+    <p>Henry Rogers' also defines writing as "the use of graphic marks to represent specific linguistic utterances” (Rogers 2). He also emphasizes that writing should be systematic and consistent  so it can be reliably interpreted. My system matches this definition of writing because my glyphs have clear meanings that give consistent interpretations about social structure. As I will capture in the next section of why the medium fits the topic, this writing system also captures the idea we learned that, overall, writing systems preserve and communicate the kinds of information that societies consider most important. </p>
+  </div>
+
+   <div class="statement-section">
+    <h3>Why This Medium Fits the Topic</h3>
+    <p>Visual symbols made most sense as the medium to use to represent social networks because lineages and relationships are often expressed as visual trees. In the circle, every relationship is constructed through text and is easily hidden or misinterpreted, so making a visual writing system that exposes those hidden meanings and clears misinterpretations helps to provide clarity about relationships in a familiar format that communicates more than a family tree and does so more cautiously since only those who understand the writing system can interpret relations.</p>
+    <p>I also made color correspond to specific meanings: purple represented being a social center, pink represented a form of deceit because of catfishes, red represented conflict, and gray represented suspicion. These choices were systematic and understandable and weren’t random. </p>
+  </div>
+
+  <div class="statement-section">
+    <h3>Triumphs, Challenges, & Building Process</h3>
+    <p>One of the hardest challenges was realizing that relationships change all the time and that if I were to do this map at different points in the show, it would likely look different. Sean's decision to expose herself and no longer be a catfish could’ve changed the meaning of every earlier interaction she had with anyone. Keeping this in mind, I treated each diagram as a snapshot of one moment and not a permanent state. Also, the ten sentences represent the act of communicating information about any relationship to another person as it exists in the moment, without predictions of what is happening in the future. </p>
+    <p>The most exciting moment was realizing that the relationships that I derived from the circle could be used more universally to represent other social networks and dynamics as I read the scholarly sources, because I realized that gossip and hidden information plays a part in almost all conversations in a social group. Additionally, I had a lot of fun working in figma to design the node glyphs that captured each character well, and I was really proud of how each of the network maps turned out. In my eyes, they are very neat and understandable and even the relationship lines and modifiers were difficult but rewarding to construct. Working with figma and HTML is my forte, and this is where I did the most brainstorming on explaining the project purpose to myself, coming up with aesthetic, and developing understandable symbols. I made the actual handout that I am submitting in HTML and incorporated my Figma designs within it, which really allowed me to flex my coding skills as a computer science major, making me understand the connection of this class to my major. I also had a really fun time coming up with names for the relationships that were captured within each of the 10 sentences that I created, because it took a lot of ideation to map a name onto an interpretation of the diagram accurately. </p>
+    <p>As I highlighted, the majority of the process in creating this project was captured within the exciting moments that occurred while I was creating it. More specifically, the process really involved working in Figma and VS Code to write HTML code to develop the handout that I am submitting and that you are currently reading off of. Brainstorming the idea was mainly inspired by the show and the scholarly sources I came across, and the creation of the actual art was a process of ideation that occurred with Figma as I played around with different shapes, colors, and styles and tried my best to map colors to meaning. </p>
+  </div>
+
+  <div class="statement-section">
+    <h3>The System Needs a Community to Be Written</h3>
+    <p>Another major realization I had was that there is no individual within a social community who would know all the information necessary to create a network map with both a perceived layer and an actual layer because the actual layer is distributed across private experiences. So, the writing system is designed specifically to be collaborative where members of the community add on to and iterate relationship lines to create an entire map. This is why I included the part about being able to write individual sentences to represent relationships, because this requires less knowledge about all existing relationships and shows how the writing system can still be used by a singular person accurately.</p>
+  </div>
+
+  <div class="statement-section">
+    <h3>Why I Made the Choices I Did</h3>
+    <p>
+I was inspired by a TV show about social networks that I was actively watching and it made me think harder about what would happen if members of the show just knew the inner workings of alliances and catfishes and how the game would fall apart if there wasn’t an element of secrecy. This inspired me to start thinking about regular social dynamics and how those are often different than perceived. I wanted to make this project unique rather than just a simple relationship tree because those already exist. This is what made me think harder about how the real aspect that is not captured in relationships through writing is the information spoken behind closed doors that forms alliances and breaks them. From there, it made sense to demonstrate the gap in understanding by creating perceived and actual layers, and the creation of nodes and lines came from the inspiration of a family tree and lineage tracking, as well as nodes and graphs used in computer science. From there, I became more intentional about how I would create symbols with color and meaning and chose colors and designs that I thought represented characters well, as well as relationships. For example, I thought pink symbolized catfishing well because the relationships were genuine, but something was hidden within them, so it had to be a tinted version of red. When coming up with modifier symbols, I also thought about details like how the information blocking symbol could look like a stopping point in the timeline across the line, representing a physical barrier of information within the relationship at a certain point. The social debt glyph was inspired by Cuneiform, and other symbols just seemed intuitive to me. A lot of the relationship lines and symbols that I decided to make were mostly inspired by the relationships within the show, since I was creating a network map specifically for it. This is why I know that the writing system could definitely be developed further with more node glyphs, relationship lines, and modifiers. 
+</p>
+  </div>
+
+    
+<div class="statement-section works-cited">
+  <h3>Works Cited</h3>
+
+  <p>Dunbar, Robin. <em>Grooming, Gossip, and the Evolution of Language</em>. Harvard University Press, 1996.</p>
+
+  <p>Ellwardt, Lea, Christian Steglich, and Roel W. Wittek. “The Co-Evolution of Gossip and Friendship in Workplace Social Networks.” <em>Social Networks</em>, vol. 34, no. 4, 2012, pp. 623–633.</p>
+
+  <p>Rogers, Henry. <em>Writing Systems: A Linguistic Approach</em>. Blackwell Publishing, 2005.</p>
+
+  <p>Whittaker, Gordon. “General Principles of Aztec Writing.” <em>The Aztec World</em>, edited by Elizabeth M. Brumfiel and Gary M. Feinman, Abrams, 2008, pp. 50–81.</p>
+</div>
+
+</div>
+</div>
+
+</body>
+</html>
